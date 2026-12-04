@@ -124,7 +124,7 @@ static int read_coordinates(int index, double values[4])
 {
     char line[INPUT_SIZE];
     for (;;) {
-        printf("Index %d: ", index);
+        printf("Index %d, X1 X2 Y1 Y2 (example: 0 3 0 4): ", index);
         if (!read_input(line)) {
             return 0;
         }
@@ -143,14 +143,15 @@ static int read_coordinates(int index, double values[4])
         if (count == 4 && next[strspn(next, " \t\r\n\v\f")] == '\0') {
             return 1;
         }
-        puts("Enter four finite numbers separated by spaces, for example 0 3 0 4.");
+        puts("Enter four finite numbers separated by spaces.");
     }
 }
 
 static int run_manual(void)
 {
-    puts("\nManual input");
-    int n = read_integer("Number of rows (n): ", INT_MAX);
+    puts("\nManual input\n"
+        "Example: enter 1 for the row count, then 0 3 0 4 to get a distance of 5.");
+    int n = read_integer("Number of rows (n, example: 1): ", INT_MAX);
     if (n == 0) {
         fputs("Input ended before the row count was entered.\n", stderr);
         return EXIT_FAILURE;
@@ -168,7 +169,6 @@ static int run_manual(void)
     double* z_c = y2 + n;
     double* z_asm = z_c + n;
 
-    puts("Enter X1 X2 Y1 Y2 for each row, separated by spaces.");
     for (int i = 0; i < n; ++i) {
         double values[4];
         if (!read_coordinates(i, values)) {
