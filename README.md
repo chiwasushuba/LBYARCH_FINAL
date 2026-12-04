@@ -12,9 +12,13 @@ Requires Windows x64, Visual Studio 2022 with **Desktop development with C++** (
 
 1. Add the folder containing `nasm.exe` to your Windows `PATH` and restart Visual Studio. Run `nasm -v` in a new terminal to confirm it’s available.
 2. Open `LBYARCH_FINAL.sln` and select **Release | x64**. Use **Debug | x64** when stepping through the code.
-3. Choose **Build > Build Solution**, then press **Ctrl+F5** to run both kernels.
+3. Choose **Build > Build Solution**, then press **Ctrl+F5** to open the menu.
 
-From the repository root, run `x64\Release\LBYARCH_FINAL.exe --example-only` to check only the four assignment answers.
+- **1. Example and benchmarks** checks the four assignment answers and runs the timed benchmarks.
+- **2. Assignment example only** checks the four assignment answers.
+- **3. Manual input** asks for the number of rows, then four space-separated values per row in `X1 X2 Y1 Y2` order. For a quick test, enter `1` for the row count and `0 3 0 4` for the row. Both kernels should print `5.000000000`.
+
+From the repository root, use `x64\Release\LBYARCH_FINAL.exe --example-only` or `x64\Release\LBYARCH_FINAL.exe --manual` to open either mode directly.
 
 ## Release x64 timings
 
