@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 enum { RUNS = 30, VECTOR_COUNT = 6 };
 
@@ -32,14 +33,24 @@ static void print_results(int n, const double* z_c, const double* z_asm)
 static int check_results(const char* label, int n,
     const double* actual, const double* expected)
 {
+    int mismatches = 0;
+    int first_mismatch = 0;
     for (int i = 0; i < n; ++i) {
         double tolerance = 1e-12 * fmax(1.0, fabs(expected[i]));
 
         if (!(fabs(actual[i] - expected[i]) <= tolerance)) {
-            printf("%s: FAIL at index %d (got %.12f, expected %.12f)\n",
-                label, i, actual[i], expected[i]);
-            return 0;
+            if (mismatches == 0) {
+                first_mismatch = i;
+            }
+            ++mismatches;
         }
+    }
+
+    if (mismatches > 0) {
+        printf("%s: FAIL (%d of %d elements). First mismatch at index %d "
+            "(got %.12f, expected %.12f)\n", label, mismatches, n,
+            first_mismatch, actual[first_mismatch], expected[first_mismatch]);
+        return 0;
     }
 
     printf("%s: PASS (%d elements)\n", label, n);
@@ -118,6 +129,10 @@ static BenchmarkResult benchmark(int exponent, LONGLONG ticks_per_second)
     double* z_c = y2 + n;
     double* z_asm = z_c + n;
 
+    printf("\nn = 2^%d (%d elements), %d timed runs per kernel\n",
+        exponent, n, RUNS);
+    fflush(stdout);
+
     srand(42);
     for (int i = 0; i < n; ++i) {
         x1[i] = (double)(rand() % 20001 - 10000) / 10.0;
@@ -146,8 +161,6 @@ static BenchmarkResult benchmark(int exponent, LONGLONG ticks_per_second)
 
     double to_average_ms = 1000.0 / (double)ticks_per_second / RUNS;
 
-    printf("\nn = 2^%d (%d elements), %d timed runs per kernel\n",
-        exponent, n, RUNS);
     printf("C average:      %.6f ms\n", (double)c_ticks * to_average_ms);
     printf("x86-64 average: %.6f ms\n", (double)asm_ticks * to_average_ms);
 
@@ -158,10 +171,20 @@ static BenchmarkResult benchmark(int exponent, LONGLONG ticks_per_second)
     return correct ? PASSED : FAILED;
 }
 
-int main(void)
+int main(int argc, char* argv[])
 {
-    if (!check_example()) {
+    int example_only = argc == 2 && strcmp(argv[1], "--example-only") == 0;
+    if (argc != 1 && !example_only) {
+        fputs("Usage: LBYARCH_FINAL.exe [--example-only]\n", stderr);
         return EXIT_FAILURE;
+    }
+
+    int example_ok = check_example();
+    if (!example_ok) {
+        return EXIT_FAILURE;
+    }
+    if (example_only) {
+        return EXIT_SUCCESS;
     }
 
     LARGE_INTEGER frequency;
