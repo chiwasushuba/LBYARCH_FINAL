@@ -4,8 +4,7 @@ This project compares two kernels that compute `Z[i] = sqrt((X1[i] - X2[i])² + 
 
 ## Group members
 
-- _Add member 1’s full name_
-- _Add member 2’s full name_
+- Esleta, Joshua James 
 
 ## Build and run
 
